@@ -23,14 +23,11 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
   
   LatLng? _currentLocation;
   LatLng? _selectedLocation;
-  Place? _selectedPlace;
   bool _isLoading = true;
-  bool _isLoadingPlace = false;
   int _currentMapLayer = 0; // 0: Standard, 1: Satellite, 2: Terrain
   
   // Route display
   RouteInfo? _currentRoute;
-  LatLng? _routeOrigin;
   LatLng? _routeDestination;
   
   final List<String> _mapTileUrls = [
@@ -56,6 +53,13 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
           _currentLocation = LatLng(position.latitude, position.longitude);
         } else {
           _currentLocation = AppConfig.defaultLocation;
+          // Show error message
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Không thể lấy vị trí hiện tại. Sử dụng vị trí mặc định.'),
+              duration: Duration(seconds: 3),
+            ),
+          );
         }
         _isLoading = false;
       });
@@ -120,15 +124,11 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
     HapticFeedback.selectionClick();
     setState(() {
       _selectedLocation = location;
-      _isLoadingPlace = true;
-      _selectedPlace = null;
     });
     
     final place = await _mapServices.reverseGeocode(location);
     if (mounted) {
       setState(() {
-        _selectedPlace = place;
-        _isLoadingPlace = false;
       });
       
       if (place != null) {
@@ -152,7 +152,6 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
           Navigator.pop(context);
           setState(() {
             _selectedLocation = null;
-            _selectedPlace = null;
           });
         },
       ),
@@ -172,7 +171,6 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
     if (result != null && mounted) {
       setState(() {
         _selectedLocation = result.location;
-        _selectedPlace = result;
       });
       _animatedMapMove(result.location, 16);
       _showPlaceBottomSheet(result);
@@ -197,7 +195,6 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
         if (destination != null) {
           _routeDestination = destination.location;
         }
-        _routeOrigin = _currentLocation;
       });
       
       // Fit bounds to show entire route
@@ -216,7 +213,6 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
   void _clearRoute() {
     setState(() {
       _currentRoute = null;
-      _routeOrigin = null;
       _routeDestination = null;
     });
   }

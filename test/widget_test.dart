@@ -4,7 +4,7 @@ import 'package:minh/main.dart';
 void main() {
   testWidgets('App loads correctly', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const TravelApp());
+    await tester.pumpWidget(const MapsApp());
 
     // Verify app loads
     await tester.pump();

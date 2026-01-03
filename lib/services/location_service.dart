@@ -63,12 +63,15 @@ class LocationService {
 
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: accuracy,
+        timeLimit: const Duration(seconds: 10),
+        forceAndroidLocationManager: true,
       );
       _lastKnownPosition = position;
       return position;
     } catch (e) {
       print('Get current position error: $e');
-      return null;
+      // Try to get last known position as fallback
+      return await getLastKnownPosition();
     }
   }
 
