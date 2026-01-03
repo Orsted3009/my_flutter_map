@@ -56,7 +56,7 @@ class _MainMapScreenState extends State<MainMapScreen> with TickerProviderStateM
           // Show error message
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Không thể lấy vị trí hiện tại. Sử dụng vị trí mặc định.'),
+              content: Text('Không thể lấy vị trí hiện tại. Vui lòng bật dịch vụ định vị.'),
               duration: Duration(seconds: 3),
             ),
           );
